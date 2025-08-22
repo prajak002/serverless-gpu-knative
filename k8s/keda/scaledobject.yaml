@@ -1,0 +1,25 @@
+# KEDA ScaledObject for queue-based autoscaling
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: inferless-gpu-scaler
+  namespace: default
+spec:
+  scaleTargetRef:
+    name: inferless-gpu-deployment
+  minReplicaCount: 0
+  maxReplicaCount: 10
+  triggers:
+  - type: redis
+    metadata:
+      address: redis:6379
+      listName: inference-queue
+      listLength: "5"
+  - type: prometheus
+    metadata:
+      serverAddress: http://prometheus:9090
+      metricName: gpu_utilization
+      threshold: "80"
+      query: avg(gpu_utilization{job="inferless-gpu"})
+  pollingInterval: 30
+  cooldownPeriod: 300

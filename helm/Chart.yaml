@@ -1,0 +1,4 @@
+apiVersion: v2
+name: inferless
+version: 0.1.0
+description: Helm chart for Inferless-style MLOps platform

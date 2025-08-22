@@ -1,0 +1,3 @@
+backend:
+  image: inferless-backend:latest
+  replicaCount: 1

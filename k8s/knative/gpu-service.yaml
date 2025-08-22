@@ -1,0 +1,38 @@
+# Knative Serving Service for Serverless GPU Inference
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: inferless-gpu-service
+  namespace: default
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/minScale: "0"
+        autoscaling.knative.dev/maxScale: "10"
+        autoscaling.knative.dev/target: "10"
+    spec:
+      containers:
+      - image: inferless-gpu:latest
+        ports:
+        - containerPort: 8080
+        env:
+        - name: MODEL_NAME
+          value: "llama-7b"
+        - name: GPU_MEMORY
+          value: "24Gi"
+        resources:
+          requests:
+            nvidia.com/gpu: 1
+            memory: "16Gi"
+            cpu: "4"
+          limits:
+            nvidia.com/gpu: 1
+            memory: "32Gi"
+            cpu: "8"
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 10
